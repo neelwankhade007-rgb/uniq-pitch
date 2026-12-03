@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uniq Pitch</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Uniq Pitch</h1>
+      <p class="subtitle">YouTube Audio Transposer</p>
+    </header>
+
+    <div class="pitch-display">
+      <span id="semitones-value" class="value zero">0</span>
+      <span class="unit">st</span>
+    </div>
+
+    <div class="controls">
+      <button id="btn-down" class="btn btn-minus" title="Pitch down one semitone" aria-label="Decrease pitch">−</button>
+      <button id="btn-reset" class="btn btn-reset" title="Reset to original pitch" aria-label="Reset pitch">Reset</button>
+      <button id="btn-up" class="btn btn-plus" title="Pitch up one semitone" aria-label="Increase pitch">+</button>
+    </div>
+
+    <div id="status-bar" class="status-bar">
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text" class="status-text">Initializing…</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

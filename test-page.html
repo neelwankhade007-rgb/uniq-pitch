@@ -1,0 +1,437 @@
+<title>Uniq Pitch Debugger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* ── Design tokens ──────────────────────────────────────────────── */
+:root {
+  --bg: #0a0e1a;
+  --surface: #151b2e;
+  --surface-hover: #1d2538;
+  --border: #2a3448;
+  --text: #e2e8f0;
+  --text-muted: #8b92a8;
+  --accent: #6366f1;
+  --accent-dim: #4f46e5;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --code-bg: #0d1117;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --surface-hover: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --accent: #6366f1;
+    --accent-dim: #4f46e5;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --error: #ef4444;
+    --code-bg: #f1f5f9;
+    color-scheme: light;
+  }
+}
+
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --accent: #6366f1;
+  --accent-dim: #4f46e5;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --code-bg: #f1f5f9;
+  color-scheme: light;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* ── Header ──────────────────────────────────────────────────────── */
+header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+/* ── Status card ─────────────────────────────────────────────────── */
+.status-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.status-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.status-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.status-value {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-value.ok { color: var(--success); }
+.status-value.warn { color: var(--warning); }
+.status-value.error { color: var(--error); }
+.status-value.neutral { color: var(--text); }
+
+/* ── Controls ────────────────────────────────────────────────────── */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--accent-dim);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-hover);
+}
+
+/* ── Sections ────────────────────────────────────────────────────── */
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.section h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+/* ── Log viewer ──────────────────────────────────────────────────── */
+#log {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  max-height: 400px;
+  overflow-y: auto;
+  color: var(--text-muted);
+}
+
+.log-entry {
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.log-time {
+  color: var(--text-muted);
+  margin-right: 8px;
+}
+
+.log-info { color: var(--text); }
+.log-success { color: var(--success); }
+.log-warn { color: var(--warning); }
+.log-error { color: var(--error); }
+
+/* ── Instructions ────────────────────────────────────────────────── */
+.instructions {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.instructions ol {
+  padding-left: 24px;
+  color: var(--text-muted);
+}
+
+.instructions li {
+  margin-bottom: 8px;
+}
+
+.instructions code {
+  background: var(--code-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'SF Mono', Monaco, monospace;
+  font-size: 13px;
+  color: var(--accent);
+}
+</style>
+
+<div class="container">
+  <header>
+    <h1>Uniq Pitch Debugger</h1>
+    <p class="subtitle">Real-time extension diagnostics & testing</p>
+  </header>
+
+  <div class="instructions">
+    <h2>Setup Instructions</h2>
+    <ol>
+      <li>Make sure the extension is installed and reloaded in <code>chrome://extensions</code></li>
+      <li>Open a YouTube video in another tab and let it play</li>
+      <li>Click the buttons below to test the extension</li>
+      <li>Watch the status indicators and console log for diagnostics</li>
+    </ol>
+  </div>
+
+  <div class="status-card">
+    <h2 style="margin-bottom: 16px;">Extension Status</h2>
+    <div class="status-grid">
+      <div class="status-item">
+        <span class="status-label">Connection</span>
+        <span id="conn-status" class="status-value neutral">—</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Semitones</span>
+        <span id="semitones-status" class="status-value neutral">0</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Video Found</span>
+        <span id="video-status" class="status-value neutral">—</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Audio Graph</span>
+        <span id="audio-status" class="status-value neutral">—</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-primary" onclick="testPing()">Ping Extension</button>
+      <button class="btn-primary" onclick="getState()">Get State</button>
+      <button class="btn-secondary" onclick="pitchUp()">Pitch Up (+1)</button>
+      <button class="btn-secondary" onclick="pitchDown()">Pitch Down (−1)</button>
+      <button class="btn-secondary" onclick="resetPitch()">Reset</button>
+      <button class="btn-secondary" onclick="clearLog()">Clear Log</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Console Log</h2>
+    <div id="log"></div>
+  </div>
+</div>
+
+<script>
+const log = document.getElementById('log');
+const connStatus = document.getElementById('conn-status');
+const semitonesStatus = document.getElementById('semitones-status');
+const videoStatus = document.getElementById('video-status');
+const audioStatus = document.getElementById('audio-status');
+
+function addLog(message, type = 'info') {
+  const time = new Date().toLocaleTimeString();
+  const entry = document.createElement('div');
+  entry.className = `log-entry log-${type}`;
+  entry.innerHTML = `<span class="log-time">[${time}]</span>${message}`;
+  log.appendChild(entry);
+  log.scrollTop = log.scrollHeight;
+}
+
+function updateStatus(state) {
+  if (state.semitones !== undefined) {
+    const val = state.semitones;
+    semitonesStatus.textContent = val > 0 ? `+${val}` : val;
+    semitonesStatus.className = val === 0 ? 'status-value neutral' : 'status-value ok';
+  }
+
+  if (state.connected !== undefined) {
+    connStatus.textContent = state.connected ? 'Connected' : 'Disconnected';
+    connStatus.className = state.connected ? 'status-value ok' : 'status-value warn';
+    audioStatus.textContent = state.connected ? 'Active' : 'Inactive';
+    audioStatus.className = state.connected ? 'status-value ok' : 'status-value neutral';
+  }
+
+  if (state.videoFound !== undefined) {
+    videoStatus.textContent = state.videoFound ? 'Found' : 'Not Found';
+    videoStatus.className = state.videoFound ? 'status-value ok' : 'status-value error';
+  }
+}
+
+async function sendMessage(message) {
+  try {
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tab = tabs[0];
+
+    if (!tab) {
+      addLog('❌ No active tab found', 'error');
+      return null;
+    }
+
+    if (!tab.url || !tab.url.includes('youtube.com')) {
+      addLog('❌ Active tab is not YouTube', 'error');
+      return null;
+    }
+
+    addLog(`📤 Sending: ${JSON.stringify(message)}`, 'info');
+
+    const response = await chrome.tabs.sendMessage(tab.id, message);
+    addLog(`✅ Response: ${JSON.stringify(response)}`, 'success');
+    return response;
+
+  } catch (err) {
+    addLog(`❌ Error: ${err.message}`, 'error');
+    return null;
+  }
+}
+
+async function testPing() {
+  addLog('🔍 Testing connection...', 'info');
+  const res = await sendMessage({ type: 'PING' });
+  if (res?.ok) {
+    connStatus.textContent = 'Connected';
+    connStatus.className = 'status-value ok';
+    addLog('✅ Extension is responding', 'success');
+  } else {
+    connStatus.textContent = 'No Response';
+    connStatus.className = 'status-value error';
+    addLog('❌ Extension not responding. Try reloading the YouTube page.', 'error');
+  }
+}
+
+async function getState() {
+  addLog('📊 Fetching state...', 'info');
+  const res = await sendMessage({ type: 'GET_STATE' });
+  if (res) {
+    updateStatus(res);
+    addLog(`Current state: semitones=${res.semitones}, connected=${res.connected}, videoFound=${res.videoFound}`, 'success');
+  }
+}
+
+async function pitchUp() {
+  addLog('⬆️ Pitch up...', 'info');
+  const res = await sendMessage({ type: 'DELTA', delta: 1 });
+  if (res) {
+    updateStatus(res);
+    if (res.ok) {
+      addLog(`✅ Pitch set to ${res.semitones > 0 ? '+' : ''}${res.semitones}`, 'success');
+    } else {
+      addLog(`⚠️ ${res.error || 'Limit reached'}`, 'warn');
+    }
+  }
+}
+
+async function pitchDown() {
+  addLog('⬇️ Pitch down...', 'info');
+  const res = await sendMessage({ type: 'DELTA', delta: -1 });
+  if (res) {
+    updateStatus(res);
+    if (res.ok) {
+      addLog(`✅ Pitch set to ${res.semitones > 0 ? '+' : ''}${res.semitones}`, 'success');
+    } else {
+      addLog(`⚠️ ${res.error || 'Limit reached'}`, 'warn');
+    }
+  }
+}
+
+async function resetPitch() {
+  addLog('🔄 Resetting...', 'info');
+  const res = await sendMessage({ type: 'RESET' });
+  if (res) {
+    updateStatus(res);
+    addLog('✅ Pitch reset to 0', 'success');
+  }
+}
+
+function clearLog() {
+  log.innerHTML = '';
+  addLog('🧹 Log cleared', 'info');
+}
+
+// Auto-fetch state on load
+window.addEventListener('load', () => {
+  addLog('🚀 Debugger ready', 'info');
+  setTimeout(getState, 500);
+});
+</script>
